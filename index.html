@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroViva</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: cabeçalho fixo com navegação por 6 páginas (hash). Fundo neutro esverdeado, verde-folha como cor principal, laranja do logótipo só como destaque. */
+:root{
+  --bg:#f4f7f2; --surface:#ffffff; --surface-2:#eaf0e6; --fg:#1d2a1f; --muted:#56655a;
+  --line:#d5dfd0; --green:#2d5a34; --green-2:#6fa83a; --orange:#b95d27; --amber:#e8973a;
+  --on-green:#ffffff; --warn-bg:#fff3e2; --warn-fg:#7a4310; --ok-bg:#e3f1dc; --ok-fg:#245a22; --bad-bg:#fbe5df; --bad-fg:#8a2c14;
+  --hero:#2d5a34; --hero-fg:#ffffff;
+  --display:'Montserrat','Segoe UI',Arial,sans-serif; --body:'Source Sans 3','Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121a14; --surface:#1a251c; --surface-2:#223025; --fg:#e8efe5; --muted:#a2b2a6; --line:#2f4033;
+  --green:#8cc65a; --green-2:#8cc65a; --orange:#f0985a; --amber:#f0b25c; --on-green:#10200f;
+  --warn-bg:#3a2a14; --warn-fg:#f3c58d; --ok-bg:#1f3a1d; --ok-fg:#b6e3a4; --bad-bg:#3d1f17; --bad-fg:#f2b1a0;
+  --hero:#1f3a25; --hero-fg:#f2f7ef; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a14; --surface:#1a251c; --surface-2:#223025; --fg:#e8efe5; --muted:#a2b2a6; --line:#2f4033;
+  --green:#8cc65a; --green-2:#8cc65a; --orange:#f0985a; --amber:#f0b25c; --on-green:#10200f;
+  --warn-bg:#3a2a14; --warn-fg:#f3c58d; --ok-bg:#1f3a1d; --ok-fg:#b6e3a4; --bad-bg:#3d1f17; --bad-fg:#f2b1a0;
+  --hero:#1f3a25; --hero-fg:#f2f7ef; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,4.5vw,3rem);font-weight:800}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:800;color:var(--green)}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0 0 .9em;max-width:68ch}
+a{color:var(--green)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--display);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;padding-block:10px}
+.brand img{height:38px;display:block}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:var(--display);font-weight:700;font-size:.85rem;text-decoration:none;color:var(--muted);padding:9px 12px;border-radius:8px;white-space:nowrap}
+nav a:hover{color:var(--fg);background:var(--surface-2)}
+nav a[aria-current="page"]{color:var(--on-green);background:var(--green)}
+@media(max-width:720px){.brand img{height:30px}header.top .wrap{gap:10px}nav a{padding:8px 10px;font-size:.8rem}}
+
+nav a i{font-style:normal;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--orange);color:var(--on-green);font-size:.68rem;margin-right:7px;font-family:var(--display);font-weight:800}
+nav a[aria-current="page"] i{background:var(--on-green);color:var(--green)}
+.navsep{width:1px;background:var(--line);margin:6px 8px;flex:none}
+.loginbtn{font-family:var(--display);font-weight:700;font-size:.85rem;text-decoration:none;padding:8px 16px;border-radius:8px;border:1.5px solid var(--green);color:var(--green);white-space:nowrap;flex:none}
+.loginbtn:hover{background:var(--surface-2)}
+.loginbtn[aria-current="page"]{background:var(--green);color:var(--on-green)}
+.sechead{margin-top:44px;display:grid;gap:6px}
+.sechead p{color:var(--muted);margin:0}
+.home .cards{margin-top:16px}
+.cards.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card .letter{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green);color:var(--on-green);font-family:var(--display);font-weight:800}
+.card .top{display:flex;align-items:center;gap:10px}
+.motto{font-family:var(--display);font-weight:800;letter-spacing:.14em;font-size:.85rem;color:var(--orange);margin-top:6px}
+main section.page{display:none;padding-block:36px 64px}
+main section.page.on{display:block}
+.pagehead{margin-bottom:28px;display:grid;gap:8px}
+.pagehead p{color:var(--muted);font-size:1.05rem}
+
+/* hero */
+.hero{background:var(--hero);color:var(--hero-fg);margin-top:calc(-36px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;padding-block:40px 48px}
+.hero h1{color:var(--hero-fg)}
+.hero .eyebrow{color:var(--amber)}
+.hero p{color:color-mix(in srgb,var(--hero-fg) 88%,transparent)}
+.hero .slogan{font-family:var(--display);font-weight:700;color:var(--amber);font-size:1.15rem;margin:10px 0 18px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.facts li{border:1px solid color-mix(in srgb,var(--hero-fg) 35%,transparent);border-radius:99px;padding:4px 14px;font-size:.92rem}
+.videobox{justify-self:center;width:100%}
+.videobox video{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;display:block;border:3px solid color-mix(in srgb,var(--hero-fg) 25%,transparent)}
+.videobox figcaption{font-size:.85rem;margin-top:8px;text-align:center;color:color-mix(in srgb,var(--hero-fg) 75%,transparent)}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr;gap:24px}.videobox{order:-1}}
+.hero-logo{background:#fff;border-radius:12px;padding:10px 16px;display:inline-block;margin-bottom:18px}
+.hero-logo img{height:52px;display:block}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:36px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:8px;align-content:start;text-decoration:none;color:var(--fg)}
+a.card:hover{border-color:var(--green)}
+.card .tag{font-family:var(--display);font-weight:800;font-size:.75rem;letter-spacing:.1em;color:var(--orange);text-transform:uppercase}
+.card p{color:var(--muted);margin:0}
+.card .go{font-family:var(--display);font-weight:700;font-size:.9rem;color:var(--green);margin-top:4px}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.panel h3{margin-bottom:8px;color:var(--green)}
+.panel.mv{border-top:5px solid var(--green)}
+.panel.mv.o{border-top-color:var(--orange)}
+.values{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.values div{background:var(--surface-2);border-radius:10px;padding:12px 14px}
+.values b{display:block;font-family:var(--display);font-size:.9rem;color:var(--green)}
+.values span{font-size:.92rem;color:var(--muted)}
+.sec{margin-top:40px}
+.sec>h2{margin-bottom:14px}
+
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+th{background:var(--green);color:var(--on-green);font-family:var(--display);font-size:.78rem;letter-spacing:.04em;text-align:left;padding:10px 12px;white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.alert td{background:var(--warn-bg)}
+.chip{display:inline-block;font-family:var(--display);font-weight:700;font-size:.72rem;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.chip.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.chip.bad{background:var(--bad-bg);color:var(--bad-fg)}
+.chip.neutral{background:var(--surface-2);color:var(--muted)}
+.notice{background:var(--warn-bg);color:var(--warn-fg);border-radius:10px;padding:12px 16px;font-size:.95rem;margin-bottom:22px;max-width:none}
+.notice b{font-weight:700}
+
+/* before / after */
+.ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.ba ul{margin:0;padding-left:1.1em}
+.ba li{margin:4px 0}
+.ba .before{border-top:5px solid var(--orange)}
+.ba .after{border-top:5px solid var(--green-2)}
+
+/* timeline of phases */
+.phases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.phases li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.phases b{font-family:var(--display);font-size:.9rem;color:var(--green);display:block}
+.phases span{font-size:.9rem;color:var(--muted)}
+
+/* demo tool */
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--green);color:var(--on-green);padding:12px 16px}
+.toolbar b{font-family:var(--display);font-size:.95rem}
+.toolbar .badge{background:var(--amber);color:#2a1a05;font-family:var(--display);font-weight:800;font-size:.72rem;letter-spacing:.08em;padding:3px 10px;border-radius:99px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:10px 12px 0;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.tabs button{font-family:var(--display);font-weight:700;font-size:.82rem;border:0;background:transparent;color:var(--muted);padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--green);box-shadow:inset 0 3px 0 var(--orange)}
+.tabpanel{padding:18px;display:none;min-width:0}
+.tabpanel.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--surface-2);border-radius:12px;padding:12px 14px}
+.kpi small{display:block;color:var(--muted);font-size:.82rem}
+.kpi b{font-family:var(--display);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.kpi.hl b{color:var(--green)}
+form.sale{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;background:var(--surface-2);border-radius:12px;padding:14px;margin-bottom:16px}
+form.sale label{display:grid;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted)}
+input,select{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0;width:100%}
+.btn{font-family:var(--display);font-weight:700;font-size:.88rem;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:var(--green);color:var(--on-green)}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.msg{font-size:.9rem;min-height:1.3em;margin:0 0 10px;color:var(--muted);max-width:none}
+.msg.err{color:var(--bad-fg);background:var(--bad-bg);padding:6px 10px;border-radius:8px}
+.msg.good{color:var(--ok-fg);background:var(--ok-bg);padding:6px 10px;border-radius:8px}
+.small{font-size:.88rem;color:var(--muted)}
+
+/* obligations */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters button{font-family:var(--display);font-weight:700;font-size:.82rem;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;border-radius:99px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.month{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:96px}
+.month h3{font-size:.9rem;color:var(--orange);margin-bottom:6px}
+.month ul{margin:0;padding-left:1.05em;font-size:.88rem;color:var(--muted)}
+.month.empty{background:transparent;border-style:dashed}
+.monthly{background:var(--surface-2);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.monthly ul{margin:6px 0 0;padding-left:1.1em;columns:2 260px;font-size:.92rem}
+
+/* campaign */
+.poster-row{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.poster-row{grid-template-columns:1fr}}
+.poster-row img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;background:#fff}
+.slogan-band{background:var(--green);color:var(--on-green);border-radius:16px;padding:26px 22px;text-align:center}
+.slogan-band b{font-family:var(--display);font-size:clamp(1.4rem,4vw,2.2rem);font-weight:800;display:block}
+.slogan-band span{color:var(--amber);font-family:var(--display);font-weight:700}
+:root[data-theme="dark"] .slogan-band span{color:#7a4a0a}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.steps div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.steps b{font-family:var(--display);color:var(--orange);display:block}
+.steps span{font-size:.93rem;color:var(--muted)}
+blockquote{margin:0;background:var(--surface-2);border-left:5px solid var(--amber);padding:12px 16px;border-radius:0 10px 10px 0;font-style:italic}
+
+/* contacts */
+.contacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.contact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:6px}
+.contact small{font-family:var(--display);font-weight:700;letter-spacing:.1em;font-size:.72rem;text-transform:uppercase;color:var(--orange)}
+.contact .v{font-family:var(--display);font-weight:700;font-size:1.15rem;overflow-wrap:anywhere;user-select:all}
+.contact button{justify-self:start}
+/* admin */
+.adm-login{max-width:420px}
+.adm-login form{display:grid;gap:12px}
+.adm-login label{display:grid;gap:4px;font-weight:600;font-size:.9rem;color:var(--muted)}
+.admbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pe input{min-width:84px}
+.pe td:nth-child(2) input{min-width:150px}
+.adm-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+footer{border-top:1px solid var(--line);padding-block:24px;font-size:.88rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media (prefers-reduced-motion:no-preference){main section.page.on{animation:in .25s ease-out}@keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="AgroViva, página inicial"><img src="assets/logo.png" alt="AgroViva"></a>
+    <nav aria-label="Navegação principal">
+      <a href="#inicio">Início</a>
+      <a href="#sobre">Sobre a AgroViva</a>
+      <span class="navsep" aria-hidden="true"></span>
+      <a href="#digitalizacao"><i>A</i>Digitalização</a>
+      <a href="#obrigacoes"><i>B</i>Obrigações</a>
+      <a href="#campanha"><i>C</i>Factura Sempre!</a>
+      <span class="navsep" aria-hidden="true"></span>
+      <a href="#contactos">Contactos</a>
+    </nav>
+    <a class="loginbtn" href="#admin">Login</a>
+  </div>
+</header>
+
+<main>
+<!-- PÁGINA 1 — INÍCIO -->
+<section class="page" id="p-inicio" data-title="Início">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <div class="hero-logo"><img src="assets/logo.png" alt="AgroViva"></div>
+        <div class="eyebrow">Negócio que se formaliza · Malanje, Angola</div>
+        <h1>Do negócio informal à gestão organizada</h1>
+        <div class="slogan">Qualidade que inspira confiança.</div>
+        <p>A AgroViva, Lda compra e comercializa produtos agrícolas em Malanje. Já vendia antes de ter papéis: agora organiza os registos, conhece as suas obrigações e promove a cultura da factura.</p>
+        <ul class="facts">
+          <li>Actividade: comércio de produtos agrícolas</li>
+          <li>Localização: Malanje</li>
+          <li>Em processo de formalização</li>
+        </ul>
+      </div>
+      <figure class="videobox" style="margin:0">
+        <video controls playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Vídeo da AgroViva e da campanha Factura Sempre">
+          <source src="assets/campanha.mp4" type="video/mp4">
+          O seu navegador não consegue reproduzir este vídeo.
+        </video>
+        <figcaption>Vídeo da campanha «Factura Sempre!»</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="wrap home">
+    <div class="sechead"><span class="eyebrow">O projecto</span><h2>Três componentes, uma só transformação</h2>
+      <div class="motto">ORGANIZAR · DIGITALIZAR · FORMALIZAR</div></div>
+    <div class="cards">
+      <a class="card" href="#digitalizacao"><div class="top"><span class="letter">A</span><span class="tag">Componente A</span></div><h3>Digitalização do negócio</h3><p>Do caderno e da memória a um registo único de compras, vendas, stock, caixa e clientes. Com demonstração.</p><span class="go">Ver a demonstração →</span></a>
+      <a class="card" href="#obrigacoes"><div class="top"><span class="letter">B</span><span class="tag">Componente B</span></div><h3>Mapa de obrigações</h3><p>As obrigações fiscais, legais, contabilísticas e administrativas, com estado e calendário de acompanhamento.</p><span class="go">Ver o mapa →</span></a>
+      <a class="card" href="#campanha"><div class="top"><span class="letter">C</span><span class="tag">Componente C</span></div><h3>Campanha «Factura Sempre!»</h3><p>«Comprou? Peça a sua factura!» Cartaz, mensagem, público-alvo e plano de divulgação.</p><span class="go">Ver a campanha →</span></a>
+    </div>
+    <div class="sechead"><span class="eyebrow">A empresa</span><h2>Conheça a AgroViva</h2></div>
+    <div class="cards two">
+      <a class="card" href="#sobre"><h3>Sobre a AgroViva</h3><p>Quem somos, produtos e preços, missão, visão, valores e o caminho da formalização.</p><span class="go">Ler mais →</span></a>
+      <a class="card" href="#contactos"><h3>Contactos</h3><p>Telefone e WhatsApp, e-mail, Instagram e localização em Malanje.</p><span class="go">Falar connosco →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- PÁGINA 2 — SOBRE -->
+<section class="page" id="p-sobre" data-title="Sobre a AgroViva">
+  <div class="wrap">
+    <div class="pagehead"><span class="eyebrow">Sobre a AgroViva</span><h1>Uma empresa que já vendia e agora se organiza</h1>
+      <p>A AgroViva, Lda é uma pequena empresa de comércio agrícola sediada em Malanje, dedicada à compra e comercialização de produtos agrícolas de qualidade, com compromisso com a sustentabilidade, a inovação e o desenvolvimento do agronegócio.</p></div>
+
+    <div class="grid2">
+      <div class="panel"><h3>Ficha da empresa</h3>
+        <div class="tw" style="border:0"><table><tbody>
+          <tr><td><b>Sector</b></td><td>Comércio agrícola</td></tr>
+          <tr><td><b>Actividade</b></td><td>Compra e comercialização de produtos agrícolas</td></tr>
+          <tr><td><b>Localização</b></td><td>Malanje, Angola</td></tr>
+          <tr><td><b>Dimensão</b></td><td>Pequena empresa</td></tr>
+          <tr><td><b>Forma jurídica proposta</b></td><td>Sociedade por quotas (Lda.), em processo de formalização</td></tr>
+          <tr><td><b>NIF</b></td><td>A atribuir pela AGT</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="panel"><h3>Actividade e produtos</h3>
+        <p>A AgroViva compra a produtores de Malanje e arredores e vende a retalhistas, restauração e revendedores.</p>
+        <p style="margin-bottom:6px"><b>Produtos comercializados:</b></p>
+        <p id="prodNames">Mandioca, milho, feijão, batata-doce, ginguba e banana.</p>
+        <p class="small" style="margin:0">Objectivo empresarial: consolidar-se no mercado nacional através de uma compra organizada e de uma comercialização eficiente de produtos frescos, contribuindo para reduzir a dependência de produtos agrícolas importados.</p>
+      </div>
+    </div>
+
+    <div class="sec"><h2>Produtos e preços de referência</h2>
+      <div class="tw"><table id="tProdPub"></table></div>
+      <p class="small" style="margin-top:8px">Preços de referência por unidade, sujeitos a alteração. A lista é gerida pelo administrador na área de login.</p>
+    </div>
+
+    <div class="sec"><h2>Missão e visão</h2>
+      <div class="grid2">
+        <div class="panel mv"><h3>Missão</h3><p style="margin:0">Comprar e comercializar produtos agrícolas de qualidade, garantindo alimentos frescos e saudáveis aos consumidores, através de práticas responsáveis e de um compromisso contínuo com a satisfação dos clientes.</p></div>
+        <div class="panel mv o"><h3>Visão</h3><p style="margin:0">Ser uma empresa de referência no comércio agrícola em Angola, reconhecida pela qualidade dos seus produtos, confiança dos clientes e contribuição para o desenvolvimento da agricultura nacional.</p></div>
+      </div>
+      <div class="values">
+        <div><b>Qualidade</b><span>Produtos frescos e de qualidade.</span></div>
+        <div><b>Responsabilidade</b><span>Compromisso com clientes, colaboradores e sociedade.</span></div>
+        <div><b>Sustentabilidade</b><span>Práticas comerciais que respeitam o ambiente.</span></div>
+        <div><b>Ética</b><span>Honestidade e transparência.</span></div>
+        <div><b>Compromisso</b><span>Satisfazer as necessidades dos clientes.</span></div>
+        <div><b>Inovação</b><span>Melhorar a comercialização.</span></div>
+      </div>
+    </div>
+
+    <div class="sec"><h2>De negócio informal a negócio formalizado</h2>
+      <p>A AgroViva não é um negócio criado de raiz. Já comprava e vendia produtos agrícolas, mas sem registos formais nem facturas. O negócio existia na prática, mas não podia ser demonstrado perante o Estado, os bancos ou os parceiros. A formalização tornou-se necessária por quatro razões: legal e fiscal, financeira, comercial e de gestão.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Área</th><th>Antes: negócio informal</th><th>Depois: negócio formalizado e digitalizado</th></tr></thead>
+        <tbody>
+          <tr><td><b>Existência legal</b></td><td>Actividade exercida sem constituição formal</td><td>Sociedade registada, com NIF</td></tr>
+          <tr><td><b>Compras</b></td><td>Sem registo formal</td><td>Registo digital de fornecedor, produto, quantidade e preço</td></tr>
+          <tr><td><b>Vendas</b></td><td>Sem factura</td><td>Factura emitida em software validado pela AGT</td></tr>
+          <tr><td><b>Existências</b></td><td>Sem controlo documentado</td><td>Entradas e saídas actualizadas a cada operação</td></tr>
+          <tr><td><b>Resultados</b></td><td>Difíceis de apurar</td><td>Contabilidade e relatórios periódicos</td></tr>
+          <tr><td><b>Impostos</b></td><td>Sem cumprimento organizado</td><td>Calendário fiscal com responsáveis e comprovativos</td></tr>
+          <tr><td><b>Clientes</b></td><td>Sem prova documental da compra</td><td>Cliente informado e habituado a pedir factura</td></tr>
+        </tbody></table></div>
+    </div>
+
+    <div class="sec"><h2>Processo de formalização</h2>
+      <p class="notice"><b>Estado actual:</b> a formalização está em curso. O que se apresenta é o percurso de execução definido pelo projecto, não uma formalização já concluída.</p>
+      <ol class="phases">
+        <li><b>1. Diagnóstico</b><span>Levantar como se compra, vende, recebe e guarda informação.</span></li>
+        <li><b>2. Constituição</b><span>Registo comercial, NIF e publicação.</span></li>
+        <li><b>3. Enquadramento</b><span>Apurar o volume de negócios, definir o regime de IVA e inscrever no INSS.</span></li>
+        <li><b>4. Digitalização</b><span>Instalar o software, carregar produtos, clientes e fornecedores e testar.</span></li>
+        <li><b>5. Formação</b><span>Preparar a equipa para registar, facturar e proteger os dados.</span></li>
+        <li><b>6. Campanha</b><span>Divulgar no ponto de venda, no WhatsApp, nas redes sociais e em vídeo.</span></li>
+        <li><b>7. Acompanhamento</b><span>Conferir vendas, facturas e declarações todos os meses.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- PÁGINA 3 — DIGITALIZAÇÃO -->
+<section class="page" id="p-digitalizacao" data-title="Digitalização">
+  <div class="wrap">
+    <div class="pagehead"><span class="eyebrow">Componente A</span><h1>Digitalização do negócio informal</h1>
+      <p>Da memória e das mensagens dispersas a um circuito único: compra, entrada em existências, venda, factura, recebimento e declaração.</p></div>
+
+    <div class="ba">
+      <div class="panel before"><h3>Antes da digitalização</h3><ul>
+        <li><b>Compras:</b> combinadas verbalmente e pagas sem registo.</li>
+        <li><b>Vendas:</b> sem registo nem numeração.</li>
+        <li><b>Produtos:</b> controlo por observação visual e contagem.</li>
+        <li><b>Clientes:</b> contactos soltos, sem historial.</li>
+        <li><b>Finanças:</b> saldo e despesas incertos.</li>
+        <li><b>Arquivo:</b> papéis e mensagens dispersos.</li></ul></div>
+      <div class="panel after"><h3>Depois da digitalização</h3><ul>
+        <li><b>Compras:</b> numeradas (C001, C002…), com fornecedor, preço e meio de pagamento.</li>
+        <li><b>Vendas:</b> numeradas (V001, V002…), com cliente, recebimento e dívida.</li>
+        <li><b>Produtos:</b> saldo por produto, com alerta «Repor» abaixo do mínimo.</li>
+        <li><b>Clientes:</b> fichas com dívidas, totais e próximas acções (CRM).</li>
+        <li><b>Finanças:</b> fluxo de caixa com saldo final.</li>
+        <li><b>Arquivo:</b> sete pastas digitais com regra de nomeação.</li></ul></div>
+    </div>
+
+    <div class="sec"><h2>Ferramentas utilizadas</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Ferramenta</th><th>Utilização na AgroViva</th></tr></thead>
+        <tbody>
+          <tr><td><b>Microsoft Excel</b> (AgroViva_Gestao_Digital.xlsx, doze folhas ligadas)</td><td>Cadastros, compras, vendas, stock, finanças e CRM. Funciona sem internet. Não emite facturas.</td></tr>
+          <tr><td><b>WhatsApp Business</b></td><td>Encomendas, confirmações e seguimento de clientes.</td></tr>
+          <tr><td><b>Pasta digital partilhada</b></td><td>Arquivo e comprovativos, com acesso por função.</td></tr>
+          <tr><td><b>Multicaixa Express</b></td><td>Pagamentos e recebimentos com comprovativo.</td></tr>
+          <tr><td><b>Telemóvel e computador</b></td><td>Fotografar comprovativos e registar no momento.</td></tr>
+        </tbody></table></div>
+      <p class="small" style="margin-top:10px">O registo interno em Excel não é uma factura nem substitui o software de facturação validado pela AGT.</p>
+    </div>
+
+    <div class="sec"><h2>Demonstração prática</h2>
+      <div class="tool" id="toolRO">
+        <div class="toolbar"><b>AgroViva · Gestão digital · Novembro 2026</b><span class="badge">DEMONSTRAÇÃO · SÓ LEITURA</span></div>
+        <div class="tabs" role="tablist" aria-label="Folhas da demonstração">
+          <button role="tab" aria-selected="true" data-tab="resumo">Resumo</button>
+          <button role="tab" aria-selected="false" data-tab="vendas">Vendas</button>
+          <button role="tab" aria-selected="false" data-tab="compras">Compras</button>
+          <button role="tab" aria-selected="false" data-tab="stock">Stock</button>
+          <button role="tab" aria-selected="false" data-tab="financas">Finanças</button>
+          <button role="tab" aria-selected="false" data-tab="clientes">Clientes (CRM)</button>
+        </div>
+        <div class="tabpanel on" data-panel="resumo"><div class="kpis" id="ro-kpis"></div>
+          <p class="small" style="margin:0">Resultado antes de impostos = margem bruta − despesas − perdas na contagem. Em cada venda, o stock desce, a caixa sobe com o valor recebido e a dívida do cliente fica registada.</p></div>
+        <div class="tabpanel" data-panel="vendas"><div class="tw"><table id="ro-tVendas"></table></div></div>
+        <div class="tabpanel" data-panel="compras"><div class="tw"><table id="ro-tCompras"></table></div>
+          <p class="small" style="margin-top:8px">Dívida a fornecedor: total recebido − pago. A compra C008 está por pagar.</p></div>
+        <div class="tabpanel" data-panel="stock"><div class="tw"><table id="ro-tStock"></table></div>
+          <p class="small" style="margin-top:8px">Stock actual = inicial + entradas − saídas. «Repor» quando fica abaixo do mínimo.</p></div>
+        <div class="tabpanel" data-panel="financas">
+          <div class="tw"><table id="ro-tFluxo"></table></div>
+          <p class="small" style="margin:8px 0 14px">Saldo final = saldo inicial + recebimentos − compras pagas − despesas.</p>
+          <h3 style="margin-bottom:8px">Despesas do mês</h3><div class="tw"><table id="ro-tDesp"></table></div></div>
+        <div class="tabpanel" data-panel="clientes"><div class="tw"><table id="ro-tCli"></table></div>
+          <p class="small" style="margin-top:8px">Dívida = total vendido − recebido.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PÁGINA 4 — OBRIGAÇÕES -->
+<section class="page" id="p-obrigacoes" data-title="Obrigações">
+  <div class="wrap">
+    <div class="pagehead"><span class="eyebrow">Componente B</span><h1>Obrigações fiscais, legais, contabilísticas e administrativas</h1>
+      <p>As 21 obrigações identificadas no mapa da subequipa B, com o estado de cada uma na AgroViva.</p></div>
+    <p class="notice"><b>Como ler este mapa.</b> <span class="chip neutral">A</span> significa aplicável. <span class="chip neutral">C</span> significa condicional: só se aplica se o facto indicado ocorrer (por exemplo, ter trabalhadores). Um asterisco (*) assinala dados não confirmados em fonte oficial: verificar no Diário da República ou com um contabilista antes de aplicar. Situação reportada a 13/12/2026.</p>
+
+    <div class="filters" id="oblFilters" role="group" aria-label="Filtrar por área">
+      <button type="button" aria-pressed="true" data-f="todas">Todas</button>
+      <button type="button" aria-pressed="false" data-f="Fiscal">Fiscais</button>
+      <button type="button" aria-pressed="false" data-f="Legal">Legais</button>
+      <button type="button" aria-pressed="false" data-f="Contabilística">Contabilísticas</button>
+      <button type="button" aria-pressed="false" data-f="Administrativa">Administrativas</button>
+    </div>
+    <div class="tw"><table id="tObl"></table></div>
+
+    <div class="sec"><h2>Calendário de acompanhamento</h2>
+      <p>Prazos retirados do mapa de obrigações. Os que dependem do regime fiscal ou que estão por confirmar aparecem marcados e não devem ser tratados como já aplicáveis.</p>
+      <div class="monthly"><b style="font-family:var(--display)">Todos os meses</b>
+        <ul>
+          <li>IVA: declaração e pagamento até ao último dia útil do mês seguinte (conforme o regime) <span class="chip warn">C</span></li>
+          <li>Facturação: ficheiro SAF-T mensal, até ao último dia útil do mês seguinte <span class="chip warn">C</span></li>
+          <li>Selo sobre recibos: até ao fim do mês seguinte* <span class="chip warn">C</span></li>
+          <li>IRT sobre salários: até ao último dia útil do mês seguinte <span class="chip warn">C</span></li>
+          <li>Contribuições INSS: até ao dia 10 do mês seguinte <span class="chip warn">C</span></li>
+          <li>Conferência mensal: compras com documento, vendas iguais a facturas, caixa e banco conciliados</li>
+        </ul></div>
+      <div class="cal" id="cal"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PÁGINA 5 — CAMPANHA -->
+<section class="page" id="p-campanha" data-title="Factura Sempre!">
+  <div class="wrap">
+    <div class="pagehead"><span class="eyebrow">Componente C</span><h1>Campanha «Factura Sempre!»</h1>
+      <p>Uma campanha de sensibilização para que cada venda fique documentada, escrita e provada.</p></div>
+
+    <div class="slogan-band"><b>Comprou? Peça a sua factura!</b><span>Cada compra conta. Cada venda também.</span></div>
+
+    <div class="sec"><h2>A campanha</h2>
+      <div class="grid2">
+        <div class="panel"><h3>Apresentação</h3><p style="margin:0">A AgroViva comercializa produtos agrícolas em Malanje. Já comprava e vendia informalmente e está em processo de formalização e digitalização. A campanha faz parte desse caminho: cada venda deve ser documentada e registada de forma clara e transparente. A confiança também se constrói documentando cada venda.</p></div>
+        <div class="panel"><h3>Objectivo geral</h3><p>Criar o hábito de pedir e emitir factura, reforçar a confiança e apoiar a organização e a formalização da empresa.</p>
+          <p class="small" style="margin:0"><b>Objectivos específicos:</b> sensibilizar os consumidores para pedirem factura; orientar os colaboradores para facturarem cada venda pelos meios autorizados; explicar de forma simples a importância de documentar as operações; apoiar a adopção progressiva de práticas organizadas; recolher opiniões dos clientes.</p></div>
+        <div class="panel"><h3>Público-alvo</h3><p style="margin:0">Consumidores e clientes da AgroViva (particulares, revendedores, restaurantes), colaboradores, famílias e vizinhos.</p></div>
+        <div class="panel"><h3>Mensagem principal</h3><blockquote>«Comprou? Peça a sua factura!»</blockquote>
+          <p class="small" style="margin:10px 0 0">Mensagens de apoio: «A factura mostra o que comprou, quando e a quem.» · «Preço e quantidade escritos: menos dúvidas, mais confiança.» · «Vendeu? Emita, confira e registe.»</p></div>
+      </div>
+      <p class="small" style="margin-top:14px">O vídeo da campanha está na <a href="#inicio">página inicial</a>.</p>
+    </div>
+
+    <div class="sec"><h2>Cartaz oficial e publicação</h2>
+      <div class="poster-row">
+        <img src="assets/cartaz.png" alt="Cartaz da campanha Factura Sempre: Comprou? Peça a sua factura! Peça, confira, guarde, partilhe." width="740" height="1106">
+        <div>
+          <h3 style="margin-bottom:10px;color:var(--green)">Peça. Confira. Guarde. Partilhe.</h3>
+          <div class="steps">
+            <div><b>1 · Peça</b><span>«Pode passar-me a factura?»</span></div>
+            <div><b>2 · Confira</b><span>Dados, produtos, quantidades e valores.</span></div>
+            <div><b>3 · Guarde</b><span>Para trocas, reclamações ou dúvidas.</span></div>
+            <div><b>4 · Partilhe</b><span>Fale da factura à família e aos vizinhos.</span></div>
+          </div>
+          <h3 style="margin:22px 0 10px;color:var(--green)">Publicação para Facebook e Instagram</h3>
+          <img src="assets/post.png" alt="Publicação: Comprou? Peça a sua factura! Prova, transparência, confiança." width="620" height="486" style="max-width:420px">
+          <p class="small" style="margin-top:10px">A AgroViva está em processo de formalização. A emissão de facturas começa quando houver NIF e meio de facturação autorizado.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec"><h2>Estratégia de divulgação</h2>
+      <p>Linguagem simples e um slogan repetido em todos os materiais, com contacto directo no ponto de venda, cartaz, redes sociais e WhatsApp. A campanha lança-se em duas fases:</p>
+      <div class="grid2" style="margin-bottom:18px">
+        <div class="panel"><h3>Fase 1 · Informar e preparar</h3><p style="margin:0">Agora, antes do NIF e do meio de facturação autorizado. Divulgar a importância da factura, formar a equipa e informar com verdade que a AgroViva ainda não emite facturas. Nenhum documento interno é apresentado como factura.</p></div>
+        <div class="panel"><h3>Fase 2 · Praticar</h3><p style="margin:0">Depois de cumpridas essas condições. Emitir factura em cada venda, activar o apelo no balcão e medir os resultados.</p></div>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Período</th><th>Meio e acção</th><th>Público</th></tr></thead>
+        <tbody>
+          <tr><td><b>Semana 1</b></td><td>Reunião de equipa: apresentar a campanha, ensaiar respostas e simular vendas.</td><td>Colaboradores</td></tr>
+          <tr><td><b>Semana 2</b></td><td>Afixar o cartaz no ponto de venda e na entrada; publicar o 1.º anúncio no Facebook e Instagram.</td><td>Clientes e comunidade</td></tr>
+          <tr><td><b>Semana 3</b></td><td>Enviar a mensagem de WhatsApp; conversa breve no balcão; publicação «Peça, confira, guarde».</td><td>Clientes</td></tr>
+          <tr><td><b>Semana 4</b></td><td>Publicação com perguntas e respostas; aplicar o questionário e recolher opiniões.</td><td>Clientes e colaboradores</td></tr>
+          <tr><td><b>Fase 2, contínuo</b></td><td>Lembrete verbal em cada venda; uma publicação por semana; reunião mensal de balanço.</td><td>Todos</td></tr>
+        </tbody></table></div>
+      <p class="small" style="margin-top:12px">Campanha educativa. Não substitui orientação fiscal nem legal: as regras aplicáveis devem ser confirmadas com o contabilista da empresa e com as autoridades competentes. A campanha ainda não foi aplicada: as metas de avaliação são propostas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PÁGINA 6 — CONTACTOS -->
+<section class="page" id="p-contactos" data-title="Contactos">
+  <div class="wrap">
+    <div class="pagehead"><span class="eyebrow">Contactos</span><h1>Fale com a AgroViva</h1>
+      <p>Meios de contacto institucionais da AgroViva, Lda.</p></div>
+    <div class="contacts">
+      <div class="contact"><small>Telefone e WhatsApp</small><span class="v">948 592 553</span><button class="btn ghost" type="button" data-copy="948592553">Copiar número</button></div>
+      <div class="contact"><small>E-mail</small><span class="v">Agroviva.lda@gmail.com</span><button class="btn ghost" type="button" data-copy="Agroviva.lda@gmail.com">Copiar e-mail</button></div>
+      <div class="contact"><small>Instagram</small><span class="v">Agroviva Lda</span><button class="btn ghost" type="button" data-copy="Agroviva Lda">Copiar nome</button></div>
+      <div class="contact"><small>Localização</small><span class="v">Malanje, Angola</span></div>
+    </div>
+    <p class="msg" id="copyMsg" role="status" style="margin-top:14px"></p>
+    <div class="sec"><div class="panel"><h3>AgroViva, Lda</h3><p style="margin:0">Comércio agrícola · Em processo de formalização · NIF a atribuir pela AGT.<br><i>Qualidade que inspira confiança.</i></p></div></div>
+  </div>
+</section>
+
+<!-- PÁGINA DE LOGIN — ADMINISTRAÇÃO DE PRODUTOS -->
+<section class="page" id="p-admin" data-title="Login">
+  <div class="wrap">
+    <div class="pagehead"><span class="eyebrow">Área reservada</span><h1>Administração dos produtos</h1>
+      <p>Acesso do administrador para alterar a lista de produtos, as unidades e os preços de referência do site.</p></div>
+
+    <div id="admLogin" class="panel adm-login">
+      <h3>Entrar</h3>
+      <form id="admForm" autocomplete="off">
+        <label for="admUser">Utilizador<input id="admUser" type="text" autocomplete="username" required></label>
+        <label for="admPass">Palavra-passe<input id="admPass" type="password" autocomplete="current-password" required></label>
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+      <p class="msg" id="admMsg" role="status" style="margin:10px 0 0"></p>
+    </div>
+
+    <div id="admPanel" hidden>
+      <div class="admbar"><b style="font-family:var(--display)">Sessão de administrador iniciada</b><button class="btn ghost" id="admOut" type="button">Terminar sessão</button></div>
+    <div class="sec" style="margin-top:0;margin-bottom:36px"><h2>Registo de vendas e gestão</h2>
+      <p class="notice"><b>Demonstração com dados fictícios.</b> Todos os nomes, quantidades, preços e datas são de uma simulação académica (Novembro de 2026) e não representam operações reais. Ao registar uma venda, o stock, a caixa e a margem actualizam-se.</p>
+
+      <div class="tool" id="tool">
+        <div class="toolbar"><b>AgroViva · Gestão digital · Novembro 2026</b><span class="badge">DEMONSTRAÇÃO</span></div>
+        <div class="tabs" role="tablist" aria-label="Folhas da ferramenta">
+          <button role="tab" aria-selected="true" data-tab="resumo">Resumo</button>
+          <button role="tab" aria-selected="false" data-tab="vendas">Vendas</button>
+          <button role="tab" aria-selected="false" data-tab="compras">Compras</button>
+          <button role="tab" aria-selected="false" data-tab="stock">Stock</button>
+          <button role="tab" aria-selected="false" data-tab="financas">Finanças</button>
+          <button role="tab" aria-selected="false" data-tab="clientes">Clientes (CRM)</button>
+        </div>
+
+        <div class="tabpanel on" data-panel="resumo">
+          <div class="kpis" id="kpis"></div>
+          <h3 style="margin-bottom:8px">Registar uma venda</h3>
+          <form class="sale" id="saleForm">
+            <label for="fCli">Cliente<select id="fCli"></select></label>
+            <label for="fProd">Produto<select id="fProd"></select></label>
+            <label for="fQtd">Quantidade<input id="fQtd" type="number" min="1" step="1" value="50"></label>
+            <label for="fPreco">Preço (Kz)<input id="fPreco" type="number" min="1" step="1"></label>
+            <label for="fRec">Recebido (Kz)<input id="fRec" type="number" min="0" step="1" placeholder="igual ao total"></label>
+            <button class="btn" type="submit">Registar venda</button>
+          </form>
+          <p class="msg" id="saleMsg" role="status"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="saveSalesBtn" type="button">Guardar vendas</button><button class="btn ghost" id="resetBtn" type="button">Repor dados iniciais</button></div>
+        </div>
+
+        <div class="tabpanel" data-panel="vendas"><div class="tw"><table id="tVendas"></table></div></div>
+        <div class="tabpanel" data-panel="compras"><div class="tw"><table id="tCompras"></table></div>
+          <p class="small" style="margin-top:8px">Dívida a fornecedor: total recebido − pago. A compra C008 está por pagar.</p></div>
+        <div class="tabpanel" data-panel="stock"><div class="tw"><table id="tStock"></table></div>
+          <p class="small" style="margin-top:8px">Stock actual = inicial + entradas − saídas. «Repor» quando fica abaixo do mínimo.</p></div>
+        <div class="tabpanel" data-panel="financas">
+          <div class="tw"><table id="tFluxo"></table></div>
+          <p class="small" style="margin:8px 0 14px">Saldo final = saldo inicial + recebimentos − compras pagas − despesas.</p>
+          <h3 style="margin-bottom:8px">Despesas do mês</h3><div class="tw"><table id="tDesp"></table></div>
+        </div>
+        <div class="tabpanel" data-panel="clientes"><div class="tw"><table id="tCli"></table></div>
+          <p class="small" style="margin-top:8px">Dívida = total vendido − recebido. Os valores seguem as vendas registadas acima.</p></div>
+      </div>
+      <p class="small" style="margin-top:10px">As vendas registadas só ficam guardadas no site depois de clicar em «Guardar vendas». As compras e as despesas são as do exemplo do trabalho.</p>
+    </div>
+      <h2 style="margin-bottom:14px">Produtos à venda</h2>
+      <div class="tw"><table class="pe" id="tAdm"></table></div>
+      <div class="adm-actions">
+        <button class="btn ghost" id="admAdd" type="button">Adicionar produto</button>
+        <button class="btn" id="admSaveBtn" type="button">Guardar alterações</button>
+      </div>
+      <p class="msg" id="admSave" role="status"></p>
+      <div class="panel" style="margin-top:18px">
+        <h3>Publicar para todos os visitantes</h3>
+        <p class="small">Neste alojamento (GitHub Pages) as alterações guardadas ficam só neste navegador. Para que todos as vejam, copie o texto abaixo e cole-o no ficheiro <b>index.html</b> do repositório, no lugar do conteúdo da etiqueta <code>agv-data</code> (ver o ficheiro LEIA-ME.md).</p>
+        <textarea id="admExport" readonly rows="6" style="width:100%;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)" aria-label="Dados dos produtos e vendas em JSON"></textarea>
+        <div class="adm-actions"><button class="btn ghost" id="admCopy" type="button">Copiar dados</button><button class="btn ghost" id="admClear" type="button">Limpar alterações deste navegador</button></div>
+      </div>
+      <p class="small">Os produtos P01 a P06, e os que já têm vendas guardadas, não podem ser removidos, mas podem ser editados. Ao guardar, o site é actualizado para todos os visitantes e a página recarrega.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 AgroViva, Lda · Malanje, Angola</span><span>Projecto académico «Negócio que se Formaliza» · Grupo n.º 3 · Dados da demonstração são fictícios.</span></div></footer>
+
+<script type="application/json" id="agv-data">{"products":[{"c":"P01","n":"Mandioca","u":"kg","p":250,"min":150,"ini":103,"cus":150},{"c":"P02","n":"Milho","u":"kg","p":400,"min":150,"ini":200,"cus":250},{"c":"P03","n":"Feijão","u":"kg","p":1200,"min":100,"ini":80,"cus":800},{"c":"P04","n":"Batata-doce","u":"kg","p":350,"min":80,"ini":60,"cus":200},{"c":"P05","n":"Ginguba","u":"kg","p":1350,"min":50,"ini":40,"cus":900},{"c":"P06","n":"Banana","u":"cacho","p":2500,"min":8,"ini":10,"cus":1500}],"sales":[]}</script>
+<script>
+var SRC=document.body.innerHTML; /* cópia da página antes de qualquer alteração, usada ao guardar produtos */
+var AGV=JSON.parse(document.getElementById('agv-data').textContent);
+try{var LOC=localStorage.getItem('agv-data');if(LOC){var LO=JSON.parse(LOC);if(LO&&LO.products)AGV=LO}}catch(e){}
+/* ---------- Navegação por páginas (hash) ---------- */
+(function(){
+  var ids=['inicio','sobre','digitalizacao','obrigacoes','campanha','contactos','admin'];
+  var titles={};
+  function show(){
+    var h=(location.hash||'').replace('#','');
+    if(ids.indexOf(h)<0)h='inicio';
+    ids.forEach(function(id){
+      var s=document.getElementById('p-'+id); if(s)s.classList.toggle('on',id===h);
+    });
+    document.querySelectorAll('nav a,.loginbtn').forEach(function(a){
+      if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    var cur=document.querySelector('nav a[aria-current]'); if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
+    window.scrollTo(0,0);
+    var vid=document.querySelector('video'); if(vid&&h!=='inicio'&&!vid.paused)vid.pause();
+  }
+  window.addEventListener('hashchange',show); show();
+})();
+
+/* ---------- Demonstração de gestão digital ---------- */
+(function(){
+  var kz=function(n){return Math.round(n).toLocaleString('pt-PT').replace(/\u00a0/g,' ')+' Kz'};
+  var num=function(n){return Math.round(n).toLocaleString('pt-PT').replace(/\u00a0/g,' ')};
+  var PROD=AGV.products;
+  var CLI=[{c:'C01',n:'Mercearia Palanca',t:'Retalhista'},{c:'C02',n:'Cantina Sol',t:'Cantina'},{c:'C03',n:'Restaurante Quedas',t:'Restaurante'},{c:'C04',n:'Dona Rosa',t:'Revendedora'},{c:'C05',n:'Armazém Central',t:'Retalhista'}];
+  var FORN={F01:'Produtor António',F02:'Cooperativa Boa Terra',F03:'Fazenda Esperança',F04:'Produtora Maria'};
+  var COMPRAS=[
+    ['C001','02/11','F01','P03',300,800,'Transferência',1],['C002','03/11','F02','P01',500,150,'Numerário',1],
+    ['C003','04/11','F03','P02',600,250,'Transferência',1],['C004','06/11','F04','P06',40,1500,'Numerário',1],
+    ['C005','10/11','F02','P04',300,200,'Numerário',1],['C006','12/11','F01','P05',150,900,'Transferência',1],
+    ['C007','18/11','F03','P02',300,260,'Transferência',1],['C008','24/11','F02','P01',400,150,'—',0]];
+  var VENDAS0=[
+    ['03/11','C01','P02',200,400,80000],['05/11','C02','P01',250,250,62500],['07/11','C03','P03',150,1200,180000],
+    ['09/11','C04','P06',25,2500,62500],['11/11','C01','P02',300,400,120000],['13/11','C05','P04',180,350,63000],
+    ['16/11','C02','P05',100,1350,135000],['19/11','C03','P01',220,250,55000],['21/11','C01','P03',120,1200,100000],
+    ['23/11','C04','P06',20,2500,50000],['26/11','C05','P02',250,400,0],['28/11','C02','P01',200,250,50000]];
+  var DESP=[['02/11','Transporte','Levantamento de produtos',25000],['05/11','Embalagens','Sacos e caixas',18000],['10/11','Comunicação','Telefone e internet',12000],['15/11','Renda','Espaço de armazenagem',60000],['20/11','Energia','Energia e combustível',15000],['27/11','Pessoal','Pagamento ao ajudante',70000],['28/11','Transporte','Levantamento de produtos',20000]];
+  var SALDO_INI=600000, PERDAS=750;
+  var vendas;
+  function P(c){return PROD.filter(function(x){return x.c===c})[0]}
+  function C(c){return CLI.filter(function(x){return x.c===c})[0]}
+  function reset(withSaved){
+    vendas=VENDAS0.map(function(v,i){return {n:'V'+('000'+(i+1)).slice(-3),d:v[0],cli:v[1],prod:v[2],q:v[3],pr:v[4],rec:v[5]}});
+    if(withSaved)(AGV.sales||[]).forEach(function(s){vendas.push({n:'V'+('000'+(vendas.length+1)).slice(-3),d:s.d,cli:s.cli,prod:s.prod,q:s.q,pr:s.pr,rec:s.rec})});
+  }
+  function custoMedio(code){
+    var p=P(code),q=p.ini,v=p.ini*p.cus;
+    COMPRAS.forEach(function(c){if(c[3]===code){q+=c[4];v+=c[4]*c[5]}});
+    return q>0?v/q:p.cus;
+  }
+  function stockOf(code){
+    var p=P(code),ent=0,sai=0;
+    COMPRAS.forEach(function(c){if(c[3]===code)ent+=c[4]});
+    vendas.forEach(function(v){if(v.prod===code)sai+=v.q});
+    return {ini:p.ini,ent:ent,sai:sai,act:p.ini+ent-sai};
+  }
+  function tot(v){return v.q*v.pr}
+  function th(cols){return '<thead><tr>'+cols.map(function(c){return '<th'+(c[1]?' class="n"':'')+'>'+c[0]+'</th>'}).join('')+'</tr></thead>'}
+  function render(){
+    var tv=0,rec=0,cmv=0;
+    vendas.forEach(function(v){tv+=tot(v);rec+=v.rec;cmv+=v.q*custoMedio(v.prod)});
+    var cp=0,cpag=0; COMPRAS.forEach(function(c){var t=c[4]*c[5];cp+=t;if(c[7])cpag+=t});
+    var desp=DESP.reduce(function(a,d){return a+d[3]},0);
+    var saldo=SALDO_INI+rec-cpag-desp, margem=tv-cmv, resultado=margem-desp-PERDAS;
+    var arec=tv-rec, repor=PROD.filter(function(p){return stockOf(p.c).act<p.min}).length;
+    document.getElementById('kpis').innerHTML=[
+      ['Vendas',kz(tv),''],['Recebimentos',kz(rec),''],['Saldo de caixa',kz(saldo),'hl'],['Margem bruta',kz(margem),''],
+      ['Resultado antes de impostos',kz(resultado),'hl'],['Valores a receber',kz(arec),''],['Compras por pagar',kz(cp-cpag),''],['Produtos a repor',String(repor),'']
+    ].map(function(k){return '<div class="kpi '+k[2]+'"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>'}).join('');
+
+    document.getElementById('tVendas').innerHTML=th([['Nº'],['Data'],['Cliente'],['Produto'],['Qtd.',1],['Total (Kz)',1],['Recebido (Kz)',1],['Dívida (Kz)',1],['Margem (Kz)',1]])+'<tbody>'+vendas.map(function(v){
+      var t=tot(v),d=t-v.rec,m=t-v.q*custoMedio(v.prod);
+      return '<tr'+(d>0?' class="alert"':'')+'><td>'+v.n+'</td><td>'+v.d+'</td><td>'+C(v.cli).n+'</td><td>'+P(v.prod).n+'</td><td class="n">'+num(v.q)+'</td><td class="n">'+num(t)+'</td><td class="n">'+num(v.rec)+'</td><td class="n">'+num(d)+'</td><td class="n">'+num(m)+'</td></tr>'}).join('')+'</tbody>';
+
+    document.getElementById('tCompras').innerHTML=th([['Nº'],['Data'],['Fornecedor'],['Produto'],['Qtd.',1],['Preço (Kz)',1],['Total (Kz)',1],['Meio'],['Estado']])+'<tbody>'+COMPRAS.map(function(c){
+      return '<tr'+(c[7]?'':' class="alert"')+'><td>'+c[0]+'</td><td>'+c[1]+'</td><td>'+FORN[c[2]]+'</td><td>'+P(c[3]).n+'</td><td class="n">'+num(c[4])+'</td><td class="n">'+num(c[5])+'</td><td class="n">'+num(c[4]*c[5])+'</td><td>'+c[6]+'</td><td><span class="chip '+(c[7]?'ok':'warn')+'">'+(c[7]?'Pago':'Por pagar')+'</span></td></tr>'}).join('')+'</tbody>';
+
+    document.getElementById('tStock').innerHTML=th([['Produto'],['Inicial',1],['Entradas',1],['Saídas',1],['Actual',1],['Mínimo',1],['Alerta']])+'<tbody>'+PROD.map(function(p){
+      var s=stockOf(p.c),low=s.act<p.min;
+      return '<tr'+(low?' class="alert"':'')+'><td>'+p.n+' <span class="small">('+p.u+')</span></td><td class="n">'+num(s.ini)+'</td><td class="n">'+num(s.ent)+'</td><td class="n">'+num(s.sai)+'</td><td class="n"><b>'+num(s.act)+'</b></td><td class="n">'+num(p.min)+'</td><td><span class="chip '+(low?'warn':'ok')+'">'+(low?'Repor':'Normal')+'</span></td></tr>'}).join('')+'</tbody>';
+
+    document.getElementById('tFluxo').innerHTML=th([['Saldo inicial',1],['+ Recebimentos',1],['− Compras pagas',1],['− Despesas',1],['= Saldo final',1]])+'<tbody><tr><td class="n">'+num(SALDO_INI)+'</td><td class="n">'+num(rec)+'</td><td class="n">'+num(cpag)+'</td><td class="n">'+num(desp)+'</td><td class="n"><b>'+num(saldo)+' Kz</b></td></tr></tbody>';
+    document.getElementById('tDesp').innerHTML=th([['Data'],['Categoria'],['Descrição'],['Valor (Kz)',1]])+'<tbody>'+DESP.map(function(d){return '<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[2]+'</td><td class="n">'+num(d[3])+'</td></tr>'}).join('')+'</tbody>';
+
+    document.getElementById('tCli').innerHTML=th([['Cliente'],['Tipo'],['Compras',1],['Total (Kz)',1],['Dívida (Kz)',1],['Próxima acção']])+'<tbody>'+CLI.map(function(c){
+      var vs=vendas.filter(function(v){return v.cli===c.c}),t=0,r=0;vs.forEach(function(v){t+=tot(v);r+=v.rec});
+      var d=t-r;
+      return '<tr'+(d>0?' class="alert"':'')+'><td>'+c.n+'</td><td>'+c.t+'</td><td class="n">'+vs.length+'</td><td class="n">'+num(t)+'</td><td class="n">'+num(d)+'</td><td>'+(d>0?'Cobrar antes de nova venda a crédito':'Manter contacto regular')+'</td></tr>'}).join('')+'</tbody>';
+  }
+  function syncRO(){['kpis','tVendas','tCompras','tStock','tFluxo','tDesp','tCli'].forEach(function(id){var r=document.getElementById('ro-'+id),s=document.getElementById(id);if(r&&s)r.innerHTML=s.innerHTML})}
+  var render0=render; render=function(){render0();syncRO()};
+  function fillForm(){
+    document.getElementById('fCli').innerHTML=CLI.map(function(c){return '<option value="'+c.c+'">'+c.n+'</option>'}).join('');
+    document.getElementById('fProd').innerHTML=PROD.map(function(p){return '<option value="'+p.c+'">'+p.n+' ('+p.u+')</option>'}).join('');
+    document.getElementById('fPreco').value=PROD[0].p;
+  }
+  var msg=document.getElementById('saleMsg');
+  function setMsg(t,k){msg.textContent=t;msg.className='msg'+(k?' '+k:'')}
+  document.getElementById('fProd').addEventListener('change',function(e){document.getElementById('fPreco').value=P(e.target.value).p});
+  document.getElementById('saleForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var cli=document.getElementById('fCli').value,prod=document.getElementById('fProd').value;
+    var q=parseInt(document.getElementById('fQtd').value,10),pr=parseFloat(document.getElementById('fPreco').value);
+    var recv=document.getElementById('fRec').value;
+    if(!(q>0)||!(pr>0)){setMsg('Indique uma quantidade e um preço válidos.','err');return}
+    var s=stockOf(prod);
+    if(q>s.act){setMsg('Stock insuficiente: há apenas '+num(s.act)+' '+P(prod).u+' de '+P(prod).n+'.','err');return}
+    var total=q*pr, rec=recv===''?total:Math.min(total,Math.max(0,parseFloat(recv)));
+    var n='V'+('000'+(vendas.length+1)).slice(-3);
+    vendas.push({n:n,d:'30/11',cli:cli,prod:prod,q:q,pr:pr,rec:rec});
+    render();
+    var a=stockOf(prod),extra=a.act<P(prod).min?' Atenção: stock abaixo do mínimo, repor.':'';
+    setMsg('Venda '+n+' registada: '+kz(total)+', recebido '+kz(rec)+'. Stock de '+P(prod).n+': '+num(a.act)+' '+P(prod).u+'.'+extra,'good');
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){reset(false);render();setMsg('Dados iniciais repostos. Clique em «Guardar vendas» para aplicar no site.','')});
+  document.getElementById('saveSalesBtn').addEventListener('click',function(){
+    var extras=vendas.slice(VENDAS0.length).map(function(v){return {d:v.d,cli:v.cli,prod:v.prod,q:v.q,pr:v.pr,rec:v.rec}});
+    if(!window.AGVpersist){setMsg('Guardar não está disponível.','err');return}
+    setMsg('A guardar…','');
+    window.AGVpersist({products:AGV.products,sales:extras}).then(function(){setMsg('Vendas guardadas. A página vai recarregar.','good')},function(err){setMsg(window.AGVerr(err),'err')});
+  });
+  ['#tool','#toolRO'].forEach(function(root){
+    var tabs=document.querySelectorAll(root+' .tabs button');
+    tabs.forEach(function(b){b.addEventListener('click',function(){
+      tabs.forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+      document.querySelectorAll(root+' .tabpanel').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===b.getAttribute('data-tab'))});
+    })});
+  });
+  reset(true);fillForm();render();
+})();
+
+/* ---------- Mapa de obrigações (dados do mapa da subequipa B) ---------- */
+(function(){
+  var O=[
+    [1,'Denominação, constituição e registo comercial','Legal','A','Guiché Único da Empresa (GUE); Conservatória','Uma vez, antes de operar como sociedade; alterações quando ocorram','Em curso'],
+    [2,'Publicação do acto constitutivo','Legal','A','GUE / departamento ministerial competente; Diário da República','Após o registo','Pendente'],
+    [3,'NIF e início de actividade','Fiscal','A','AGT (ou via GUE)','Na constituição, antes de facturar como sociedade','Pendente'],
+    [4,'Alvará Comercial Único','Legal','A','Administração Municipal (Direcção responsável pelo Comércio)','Antes de abrir o estabelecimento; validade indeterminada, com averbamento das alterações','Pendente'],
+    [5,'Requisitos sanitários (conforme produtos e instalações)','Legal','C','Autoridades sanitárias competentes*','Antes de operar e quando exigido*','Por confirmar'],
+    [6,'Enquadramento no IVA','Fiscal','A','AGT','Pelo volume de negócios do ano anterior: exclusão (menos de 25 milhões Kz), simplificado (25 a 350 milhões) ou geral (350 milhões ou mais)','Por confirmar'],
+    [7,'Declaração e pagamento do IVA (conforme o regime)','Fiscal','C','AGT (Portal do Contribuinte)','Geral: declaração mensal e pagamento até ao último dia útil do mês seguinte. Simplificado: declaração e pagamento sobre os recebimentos do mês. Exclusão: sem declaração periódica nem pagamento','Não verificável antes do enquadramento'],
+    [8,'Emissão de facturas','Fiscal','A','AGT','Factura até 5 dias úteis após a operação. Factura electrónica obrigatória nos regimes geral e simplificado a partir de 1 de Janeiro de 2027','Pendente'],
+    [9,'Ficheiros SAF-T (AO) (facturação e contabilidade)','Fiscal','C','AGT','Facturação: mensal, até ao último dia útil do mês seguinte. Contabilidade: anual, até 10/04/2027 (2026: obrigatório)','Pendente'],
+    [10,'Imposto do Selo sobre o recibo de quitação','Fiscal','C','AGT','Até ao fim do mês seguinte*','Por confirmar'],
+    [11,'Imposto Industrial provisório (regime geral)','Fiscal','C','AGT','Até ao último dia útil de Agosto*','Por confirmar'],
+    [12,'Imposto Industrial anual','Fiscal','A','AGT','Regime geral: até ao último dia útil de Maio. Simplificado: até ao fim de Abril','Pendente'],
+    [13,'IRT sobre salários (havendo pessoal)','Fiscal','C','AGT','Mensal, até ao último dia útil do mês seguinte*; declaração anual (Modelo 2) em Fevereiro*','Por confirmar'],
+    [14,'Retenções na fonte em pagamentos (rendas, serviços ou auto-facturação)','Fiscal','C','AGT','Até ao último dia útil do mês seguinte*','Por confirmar'],
+    [15,'Contabilidade organizada','Contabilística','A','Gerência, com contabilista inscrito na OCPCA*','Registo contínuo, fecho mensal e anual','Pendente'],
+    [16,'Inventário e prestação de contas','Contabilística','A','Gerência e sócios; AGT','Contas apresentadas e apreciadas até 31 de Março; inventário a 31/12, com ficheiro até 15 de Fevereiro','Pendente'],
+    [17,'Conservação de documentos','Contabilística','A','AGT; gerência','5 anos para os documentos contabilísticos e fiscais','Pendente'],
+    [18,'Inscrição no INSS (empresa e trabalhadores)','Administrativa','A','INSS','Empresa e trabalhadores: até 30 dias','Pendente'],
+    [19,'Contribuições sociais (havendo trabalhadores)','Administrativa','C','INSS','Até ao dia 10 do mês seguinte (8% empresa, 3% trabalhador)','Por confirmar'],
+    [20,'Contratos de trabalho e seguro de acidentes (havendo trabalhadores)','Administrativa','C','IGT; seguradora autorizada (supervisão da ARSEG)*','Na admissão; seguro sempre válido','Por confirmar'],
+    [21,'Protecção de dados pessoais','Legal','A','Agência de Protecção de Dados','Antes de iniciar o tratamento e enquanto durar','Pendente']
+  ];
+  var chip={'Em curso':'ok','Pendente':'bad','Por confirmar':'warn','Não verificável antes do enquadramento':'neutral'};
+  var t=document.getElementById('tObl'),cur='todas';
+  function draw(){
+    var rows=O.filter(function(o){return cur==='todas'||o[2]===cur});
+    t.innerHTML='<thead><tr><th class="n">N.º</th><th>Obrigação</th><th>Área</th><th>Tipo</th><th>Entidade</th><th>Periodicidade / prazo</th><th>Situação na AgroViva</th></tr></thead><tbody>'+rows.map(function(o){
+      return '<tr><td class="n">'+o[0]+'</td><td><b>'+o[1]+'</b></td><td>'+o[2]+'</td><td><span class="chip neutral" title="'+(o[3]==='A'?'Aplicável':'Condicional')+'">'+o[3]+'</span></td><td>'+o[4]+'</td><td style="min-width:260px">'+o[5]+'</td><td><span class="chip '+chip[o[6]]+'">'+o[6]+'</span></td></tr>'}).join('')+'</tbody>';
+  }
+  document.querySelectorAll('#oblFilters button').forEach(function(b){b.addEventListener('click',function(){
+    cur=b.getAttribute('data-f');
+    document.querySelectorAll('#oblFilters button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    draw();
+  })});
+  draw();
+  var M={
+    'Janeiro':[],
+    'Fevereiro':['Inventário: ficheiro até 15 de Fevereiro','IRT: declaração anual Modelo 2* (C)'],
+    'Março':['Contas apresentadas e apreciadas até 31 de Março'],
+    'Abril':['Imposto Industrial simplificado: até ao fim de Abril','SAF-T de contabilidade: até 10/04/2027 (C)'],
+    'Maio':['Imposto Industrial regime geral: até ao último dia útil de Maio'],
+    'Junho':[],'Julho':[],
+    'Agosto':['Imposto Industrial provisório: último dia útil* (C)'],
+    'Setembro':[],'Outubro':[],'Novembro':[],
+    'Dezembro':['Inventário a 31/12']
+  };
+  document.getElementById('cal').innerHTML=Object.keys(M).map(function(k){
+    var l=M[k];return '<div class="month'+(l.length?'':' empty')+'"><h3>'+k+'</h3>'+(l.length?'<ul>'+l.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'<span class="small">Só obrigações mensais</span>')+'</div>'}).join('');
+})();
+
+/* ---------- Produtos públicos e área de login ---------- */
+(function(){
+  var HASH='bf52d8e5e31d9a039520225b53787d730594d4802ff27950c66df95f0a20acb8', FLAG='agv-admin', ok=false;
+  var LOCKED=['P01','P02','P03','P04','P05','P06'];
+  var RESET=':root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}';
+  var JSRE=new RegExp('(<scr'+'ipt type="application/json" id="agv-data">)[\\s\\S]*?(</scr'+'ipt>)');
+  var $=function(i){return document.getElementById(i)};
+  var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+  var num=function(n){return Math.round(n).toLocaleString('pt-PT').replace(/\u00a0/g,' ')};
+
+  /* lista pública */
+  var pr=AGV.products, nm=pr.map(function(p){return p.n.toLowerCase()});
+  var txt=nm.length>1?nm.slice(0,-1).join(', ')+' e '+nm[nm.length-1]:nm.join('');
+  $('prodNames').textContent=txt.charAt(0).toUpperCase()+txt.slice(1)+'.';
+  $('tProdPub').innerHTML='<thead><tr><th>Produto</th><th>Unidade</th><th class="n">Preço de referência (Kz)</th></tr></thead><tbody>'+pr.map(function(p){
+    return '<tr><td><b>'+esc(p.n)+'</b></td><td>'+esc(p.u)+'</td><td class="n">'+num(p.p)+'</td></tr>'}).join('')+'</tbody>';
+
+  /* sessão */
+  function loggedIn(){if(ok)return true;try{return sessionStorage.getItem(FLAG)==='1'}catch(e){return false}}
+  var draft=null, pendingDel=null;
+  function setView(){
+    var on=loggedIn();
+    $('admLogin').hidden=on; $('admPanel').hidden=!on;
+    if(on&&!draft){draft=JSON.parse(JSON.stringify(AGV.products));drawTable()}
+  }
+  function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
+  function say(id,t,k){var m=$(id);m.textContent=t;m.className='msg'+(k?' '+k:'')}
+
+  $('admForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!(window.crypto&&crypto.subtle)){say('admMsg','Este navegador não permite iniciar sessão.','err');return}
+    sha('agroviva-admin|'+$('admUser').value.trim()+'|'+$('admPass').value).then(function(h){
+      if(h===HASH){ok=true;try{sessionStorage.setItem(FLAG,'1')}catch(x){}$('admPass').value='';say('admMsg','');setView()}
+      else say('admMsg','Utilizador ou palavra-passe incorrectos.','err');
+    });
+  });
+  $('admOut').addEventListener('click',function(){
+    ok=false;try{sessionStorage.removeItem(FLAG)}catch(x){}
+    draft=null;pendingDel=null;say('admSave','');setView();
+  });
+
+  /* editor */
+  var FIELDS=[['n','text','Nome'],['u','text','Unidade'],['p','number','Preço (Kz)'],['min','number','Stock mínimo'],['ini','number','Stock inicial'],['cus','number','Custo inicial (Kz)']];
+  function drawTable(){
+    $('tAdm').innerHTML='<thead><tr><th>Código</th><th>Nome</th><th>Unidade</th><th class="n">Preço (Kz)</th><th class="n">Stock mínimo</th><th class="n">Stock inicial</th><th class="n">Custo inicial (Kz)</th><th></th></tr></thead><tbody>'+draft.map(function(p,i){
+      var locked=LOCKED.indexOf(p.c)>=0||(AGV.sales||[]).some(function(s){return s.prod===p.c});
+      return '<tr><td>'+esc(p.c)+'</td>'+FIELDS.map(function(f){
+        return '<td><input id="pe-'+esc(p.c)+'-'+f[0]+'" aria-label="'+f[2]+' de '+esc(p.c)+'" data-i="'+i+'" data-k="'+f[0]+'" type="'+f[1]+'"'+(f[1]==='number'?' min="0" step="any"':' maxlength="40"')+' value="'+esc(p[f[0]])+'"></td>'}).join('')+
+        '<td>'+(locked?'<span class="small">Usado na demonstração</span>':'<button type="button" class="btn ghost" data-del="'+i+'">'+(pendingDel===i?'Confirmar remoção':'Remover')+'</button>')+'</td></tr>'}).join('')+'</tbody>';
+  }
+  $('tAdm').addEventListener('input',function(e){
+    var t=e.target,i=t.getAttribute('data-i'),k=t.getAttribute('data-k');
+    if(i===null||!draft[i])return;
+    draft[i][k]=t.type==='number'?(t.value===''?NaN:parseFloat(t.value)):t.value;
+  });
+  $('tAdm').addEventListener('click',function(e){
+    var b=e.target.closest('[data-del]'); if(!b)return;
+    var i=parseInt(b.getAttribute('data-del'),10);
+    if(pendingDel===i){draft.splice(i,1);pendingDel=null;say('admSave','Produto removido da lista. Clique em «Guardar alterações» para aplicar.','')}
+    else pendingDel=i;
+    drawTable();
+  });
+  $('admAdd').addEventListener('click',function(){
+    var m=0;draft.forEach(function(p){m=Math.max(m,parseInt(p.c.slice(1),10)||0)});
+    draft.push({c:'P'+('0'+(m+1)).slice(-2),n:'',u:'kg',p:0,min:0,ini:0,cus:0});
+    pendingDel=null;drawTable();
+    var last=draft[draft.length-1];var f=$('pe-'+last.c+'-n');if(f)f.focus();
+  });
+  $('admSaveBtn').addEventListener('click',function(){
+    if(!draft)return;
+    for(var i=0;i<draft.length;i++){
+      var p=draft[i],w=p.c+': ';
+      if(!String(p.n).trim()){say('admSave',w+'indique o nome do produto.','err');return}
+      if(!String(p.u).trim()){say('admSave',w+'indique a unidade.','err');return}
+      if(!(isFinite(p.p)&&p.p>0)){say('admSave',w+'o preço tem de ser maior que zero.','err');return}
+      if(!(isFinite(p.min)&&p.min>=0)||!(isFinite(p.ini)&&p.ini>=0)||!(isFinite(p.cus)&&p.cus>=0)){say('admSave',w+'stock e custo têm de ser números iguais ou maiores que zero.','err');return}
+    }
+    var clean=draft.map(function(p){return {c:p.c,n:String(p.n).trim(),u:String(p.u).trim(),p:p.p,min:p.min,ini:p.ini,cus:p.cus}});
+    say('admSave','A guardar…','');
+    persist({products:clean,sales:AGV.sales||[]}).then(function(){say('admSave','Guardado. A página vai recarregar com os novos produtos.','good')},function(err){say('admSave',errText(err),'err')});
+  });
+  function persist(d){
+    var data=JSON.stringify(d).replace(/</g,'\\u003c');
+    var html='<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+RESET+'</style></head><body>'+SRC.replace(JSRE,function(_,a,b){return a+data+b})+'</body></html>';
+    if(!(window.claude&&window.claude.use)){
+      return new Promise(function(res,rej){
+        try{localStorage.setItem('agv-data',JSON.stringify(d))}catch(e){rej({message:'o navegador não permite guardar'});return}
+        setTimeout(function(){location.reload()},1200);res();
+      });
+    }
+    return claude.use('artifact').then(function(art){
+      if(!art)throw {code:'unavailable'};
+      return art.publish(html);
+    });
+  }
+  function errText(err){
+    var c=err&&err.code;
+    if(c==='unavailable')return 'Guardar não está disponível nesta vista. Abra o site com a conta da proprietária.';
+    if(c==='not_writer'||c==='not_granted')return 'Esta conta não tem permissão para guardar. Entre com a conta da proprietária do site.';
+    if(c==='conflict')return 'Existe uma versão mais recente do site. A página vai recarregar; repita a alteração.';
+    return 'Não foi possível guardar'+(err&&err.message?': '+err.message:'.');
+  }
+  window.AGVpersist=persist; window.AGVerr=errText;
+  (function(){
+    var ta=$('admExport'); if(!ta)return;
+    ta.value=JSON.stringify({products:AGV.products,sales:AGV.sales||[]});
+    $('admCopy').addEventListener('click',function(){ta.select();var f=function(){say('admSave','Dados copiados. Cole-os no index.html do repositório.','good')};try{navigator.clipboard.writeText(ta.value).then(f,function(){document.execCommand('copy');f()})}catch(e){try{document.execCommand('copy');f()}catch(x){}}});
+    $('admClear').addEventListener('click',function(){try{localStorage.removeItem('agv-data')}catch(e){}location.reload()});
+  })();
+  setView();
+})();
+
+/* ---------- Copiar contactos ---------- */
+document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+  var v=b.getAttribute('data-copy'),m=document.getElementById('copyMsg');
+  function ok(){m.textContent='Copiado: '+v;m.className='msg good'}
+  function no(){m.textContent='Não foi possível copiar. Seleccione o texto e copie manualmente.';m.className='msg err'}
+  try{navigator.clipboard.writeText(v).then(ok,no)}catch(e){no()}
+})});
+</script>
+</body>
+</html>
